@@ -1,0 +1,65 @@
+{# React Stories Template (Storybook) #}
+import React from 'react';
+import type { Meta, StoryObj } from '@storybook/react';
+import { {{ component_name }} } from './{{ component_name }}';
+
+const meta: Meta<typeof {{ component_name }}> = {
+  title: 'Components/{{ component_name }}',
+  component: {{ component_name }},
+{% if description %}
+  parameters: {
+    description: {
+      component: '{{ description }}',
+    },
+  },
+{% endif %}
+{% if props %}
+  argTypes: {
+  {% for prop in props %}
+    {% if prop.enum_values %}
+    {{ prop.name }}: {
+      control: 'select',
+      options: {{ prop.enum_values }},
+    },
+    {% elif prop.type == 'boolean' %}
+    {{ prop.name }}: {
+      control: 'boolean',
+    },
+    {% else %}
+    {{ prop.name }}: {
+      control: 'text',
+    },
+    {% endif %}
+  {% endfor %}
+  },
+{% endif %}
+};
+
+export default meta;
+type Story = StoryObj<typeof {{ component_name }}>;
+
+export const Primary: Story = {
+  args: {
+{% if props %}
+  {% for prop in props %}
+  {% if prop.default and prop.default != 'false' and prop.default != 'null' %}
+    {{ prop.name }}: {{ prop.default }},
+  {% endif %}
+  {% endfor %}
+{% endif %}
+    children: '{{ component_name }} content',
+  },
+};
+
+{% if variants %}
+{% for variant in variants %}
+{% if variant.name != 'primary' %}
+export const {{ variant.name | capitalize }}: Story = {
+  args: {
+    ...Primary.args,
+    variant: '{{ variant.name }}',
+  },
+};
+{% endif %}
+{% endfor %}
+{% endif %}

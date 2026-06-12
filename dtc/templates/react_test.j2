@@ -1,0 +1,37 @@
+{# React Test Template #}
+import React from 'react';
+import { render, screen } from '@testing-library/react';
+import { {{ component_name }} } from './{{ component_name }}';
+
+describe('{{ component_name }}', () => {
+  it('renders without crashing', () => {
+    render(<{{ component_name }}>Test content</{{ component_name }}>);
+    expect(screen.getByText('Test content')).toBeInTheDocument();
+  });
+
+{% if variants %}
+  it('renders with different variants', () => {
+    {% for variant in variants %}
+    const { unmount: unmount{{ variant.name | capitalize }} } = render(
+      <{{ component_name }} variant="{{ variant.name }}">Content</{{ component_name }}>
+    );
+    expect(screen.getByText('Content')).toBeInTheDocument();
+    unmount{{ variant.name | capitalize }}();
+    {% endfor %}
+  });
+{% endif %}
+
+{% if props %}
+  it('applies custom props', () => {
+    const customProps = {
+    {% for prop in props %}
+      {% if prop.name != 'children' and prop.default %}
+      {{ prop.name }}: {{ prop.default }},
+      {% endif %}
+    {% endfor %}
+    };
+    render(<{{ component_name }} {...customProps}>Content</{{ component_name }}>);
+    expect(screen.getByText('Content')).toBeInTheDocument();
+  });
+{% endif %}
+});
