@@ -42,6 +42,7 @@ class ParsedFigmaNode:
     # Text
     textStyleId: Optional[str] = None
     characters: Optional[str] = None
+    fontSize: Optional[float] = None
     lineHeight: Optional[float] = None
     letterSpacing: Optional[float] = None
     textAlignHorizontal: Optional[str] = None
@@ -148,6 +149,7 @@ class FigmaParser:
 
         # Parse text-specific fields
         characters = None
+        fontSize = None
         lineHeight = None
         letterSpacing = None
         textAlignHorizontal = None
@@ -155,6 +157,7 @@ class FigmaParser:
         if node_type == "TEXT":
             character_style = node.get("style", {}) or {}
             characters = node.get("characters")
+            fontSize = character_style.get("fontSize")
             lineHeight = character_style.get("lineHeightPx")
             letterSpacing = character_style.get("letterSpacing")
             textAlignHorizontal = character_style.get("textAlignHorizontal")
@@ -184,6 +187,7 @@ class FigmaParser:
             itemSpacing=itemSpacing,
             textStyleId=node.get("textStyleId"),
             characters=characters,
+            fontSize=fontSize,
             lineHeight=lineHeight,
             letterSpacing=letterSpacing,
             textAlignHorizontal=textAlignHorizontal,
@@ -334,7 +338,7 @@ class FigmaParser:
 
         return {
             "text": node.characters,
-            "fontSize": node.lineHeight,  # Use lineHeight as fontSize proxy if needed
+            "fontSize": node.fontSize,
             "lineHeight": node.lineHeight,
             "letterSpacing": node.letterSpacing,
             "textAlign": node.textAlignHorizontal,
