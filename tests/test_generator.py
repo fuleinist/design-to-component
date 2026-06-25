@@ -131,6 +131,15 @@ class TestReactGenerator:
         assert "ButtonSecondary" in output
         assert "#6366f1" in output  # Primary color
 
+    def test_generate_aria_attributes(self):
+        """ARIA attributes from context must appear in the rendered JSX."""
+        ctx = build_button_context()
+        generator = ReactGenerator()
+        output = generator.generate(ctx)
+
+        assert 'aria-disabled="disabled"' in output
+        assert 'aria-busy="loading"' in output
+
     def test_generate_to_file(self, tmp_path):
         ctx = build_button_context()
         generator = ReactGenerator()
