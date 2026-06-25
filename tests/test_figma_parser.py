@@ -97,6 +97,7 @@ class TestFigmaParser:
             "type": "TEXT",
             "characters": "Hello World",
             "style": {
+                "fontSize": 16,
                 "lineHeightPx": 24,
                 "letterSpacing": 0.5,
                 "textAlignHorizontal": "LEFT",
@@ -106,8 +107,31 @@ class TestFigmaParser:
         result = self.parser.parse_node(node)
         assert result.type == "TEXT"
         assert result.characters == "Hello World"
+        assert result.fontSize == 16
         assert result.lineHeight == 24
         assert result.letterSpacing == 0.5
+
+    def test_extract_component_def_typography_uses_font_size(self):
+        """Regression: extract_component_def must report fontSize from the
+        Figma text style, not the (different) lineHeightPx value."""
+        node = {
+            "id": "1:2",
+            "name": "Label",
+            "type": "TEXT",
+            "characters": "Hello World",
+            "style": {
+                "fontSize": 16,
+                "lineHeightPx": 24,
+                "letterSpacing": 0.5,
+                "textAlignHorizontal": "LEFT",
+            },
+        }
+
+        parsed = self.parser.parse_node(node)
+        defn = self.parser.extract_component_def(parsed)
+        assert defn["typography"]["fontSize"] == 16
+        assert defn["typography"]["lineHeight"] == 24
+        assert defn["typography"]["fontSize"] != defn["typography"]["lineHeight"]
 
     def test_parse_node_with_layout(self):
         node = {
