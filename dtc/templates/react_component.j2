@@ -50,6 +50,9 @@ export const {{ component_name }}: React.FC<{{ component_name }}Props> = ({
   return (
     <Styled{{ component_name }}
       {% if role %}role="{{ role }}"{% endif %}
+      {%- for attr, value in aria.items() %}
+      aria-{{ attr }}="{{ value }}"
+      {%- endfor %}
     >
       {children}
     </Styled{{ component_name }}>
